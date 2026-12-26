@@ -15,12 +15,14 @@ interface CryptoKeyRecord {
   key: CryptoKey; // non-extractable Web Crypto AES-GCM key stored natively in IndexedDB
 }
 
-interface PinRecord {
+export interface PinRecord {
   userId: string;
   hash: string;
   salt: string;
   iterations: number;
   autoLockMinutes: number;
+  failedAttempts?: number;
+  lockedUntil?: number; // Unix ms cooldown for brute-force resistance
   updatedAt: string;
 }
 

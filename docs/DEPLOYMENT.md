@@ -13,6 +13,13 @@ Open **SQL Editor → New Query** in Supabase Dashboard and run each migration f
    - Enables Row Level Security (`auth.uid()`) on all 16 tables, adds `handle_new_user()` bootstrap trigger, and initial RPCs.
 3. `supabase/migrations/20261226000003_security_and_sync_hardening.sql`
    - Hardens `create_atomic_transfer` with `FOR UPDATE` row locking and server-side balance validation, adds `record_credit_card_payment` atomic RPC, and upgrades `apply_sync_operation` to perform allowlisted user-scoped upserts/deletes with idempotency and optimistic version conflict detection.
+4. `supabase/migrations/20261226000004_ledger_invariants_and_ownership.sql`
+   - Enforces `assert_owned_fk()` ownership verification on all referenced foreign keys, positive-amount and locked transfer balance checks inside `apply_sync_operation`, cross-user force-overwrite denial, and partial UNIQUE index preventing duplicate default Cash/Savings wallets.
+
+### Restricting Public Signups (Personal-Use Hardening)
+After creating your personal owner account and confirming your email:
+1. Go to **Supabase Dashboard → Authentication → Providers / Settings**.
+2. Disable **Allow new users to sign up** so strangers cannot create accounts on your personal instance.
 
 *(Alternative using CLI: `npx supabase link --project-ref <ref>` then `npx supabase db push`.)*
 

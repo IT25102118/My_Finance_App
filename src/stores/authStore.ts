@@ -16,6 +16,8 @@ interface AuthState {
   displayName: string;
   hasPin: boolean;
   isLocked: boolean;
+  pinLockedUntil: number;
+  pinFailedAttempts: number;
   autoLockMinutes: number;
   lastActivityAt: number;
   init: () => Promise<void>;
@@ -42,6 +44,8 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   displayName: 'Personal User',
   hasPin: false,
   isLocked: false,
+  pinLockedUntil: 0,
+  pinFailedAttempts: 0,
   autoLockMinutes: 5,
   lastActivityAt: Date.now(),
 
@@ -86,6 +90,8 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       displayName,
       hasPin,
       isLocked: hasPin,
+      pinLockedUntil: pinRecord?.lockedUntil ?? 0,
+      pinFailedAttempts: pinRecord?.failedAttempts ?? 0,
       autoLockMinutes: pinRecord?.autoLockMinutes ?? 5,
       lastActivityAt: Date.now(),
     });
@@ -190,11 +196,26 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     const { userId } = get();
     const record = await loadPinRecord(userId);
     if (!record) return true;
+
+    const now = Date.now();
+    if (record.lockedUntil && record.lockedUntil > now) {
+      set({ pinLockedUntil: record.lockedUntil, pinFailedAttempts: record.failedAttempts ?? 0 });
+      return false;
+    }
+
     const ok = await verifyPin(pin, record.hash, record.salt, record.iterations);
     if (ok) {
-      set({ isLocked: false, lastActivityAt: Date.now() });
+      await savePinRecord({ ...record, failedAttempts: 0, lockedUntil: 0, updatedAt: nowISO() });
+      set({ isLocked: false, pinFailedAttempts: 0, pinLockedUntil: 0, lastActivityAt: now });
+      return true;
     }
-    return ok;
+
+    const attempts = (record.failedAttempts ?? 0) + 1;
+    const lockDurationMs = attempts >= 10 ? 5 * 60_000 : attempts >= 5 ? 30_000 : 0;
+    const lockedUntil = lockDurationMs > 0 ? now + lockDurationMs : 0;
+    await savePinRecord({ ...record, failedAttempts: attempts, lockedUntil, updatedAt: nowISO() });
+    set({ pinFailedAttempts: attempts, pinLockedUntil: lockedUntil });
+    return false;
   },
 
   removePin: async () => {

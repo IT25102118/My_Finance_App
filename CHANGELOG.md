@@ -2,6 +2,17 @@
 
 All notable changes to **My Finance** are documented in this file using [Conventional Commits](https://www.conventionalcommits.org/).
 
+## [1.0.2] - 2026-12-26 (Phase 09 — Cloud Integration & Production Hardening)
+
+### Fixed & Hardened
+- Resolved `zod` (high) and `i18next` (moderate) advisories cleanly via `zod@4.6.7`, `i18next@27.2.17`, and `react-i18next@18.0.5`. Avoided `npm audit fix --force` downgrade trap on `exceljs`.
+- Added `supabase/migrations/20261226000004_ledger_invariants_and_ownership.sql` with `assert_owned_fk()` ownership verification, transfer balance & positive-amount checks inside `apply_sync_operation`, cross-user force-overwrite denial, and partial UNIQUE index preventing duplicate default Cash/Savings wallets.
+- Implemented bidirectional sync (`pullRemoteDataset`) in `src/services/syncService.ts` with protected pending/conflict records and default wallet deduplication by `kind`.
+- Added persistent PIN brute-force rate limiting in `src/stores/authStore.ts` & `src/features/auth/AuthScreens.tsx` (5 failures → 30s cooldown, 10+ → 5m cooldown, persisted in Dexie).
+- Added `public/sw-push.js` imported into Workbox SW for Web Push display and same-origin click navigation.
+- Updated `docs/ci-workflow.yml` to use Node 22 LTS and include Playwright E2E checks.
+- Created gitignored `.env.local` placeholder for user's Supabase credentials.
+
 ## [1.0.1] - 2026-12-26 (Phase 08 — Verification & Stabilization)
 
 ### Fixed & Hardened

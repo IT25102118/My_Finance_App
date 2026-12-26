@@ -189,15 +189,25 @@ export const useFinanceStore = create<FinanceState>((set, get) => ({
   },
 
   syncNow: async () => {
-    const { userId } = get();
+    const { userId, dataset } = get();
     set({ syncStatus: 'syncing' });
-    const res = await runSyncQueue(userId);
+    const res = await runSyncQueue(userId, dataset);
     const syncQueue = await getSyncQueue(userId);
-    set({
-      syncQueue,
-      syncStatus: res.status,
-      lastSyncMessage: res.message,
-    });
+    if (res.mergedDataset) {
+      await saveEncryptedDataset(userId, res.mergedDataset);
+      set({
+        dataset: res.mergedDataset,
+        syncQueue,
+        syncStatus: res.status,
+        lastSyncMessage: res.message,
+      });
+    } else {
+      set({
+        syncQueue,
+        syncStatus: res.status,
+        lastSyncMessage: res.message,
+      });
+    }
   },
 
   resolveConflict: async (operationId, choice) => {

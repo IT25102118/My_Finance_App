@@ -11,13 +11,13 @@ permissions:
 
 jobs:
   quality:
-    name: Lint, Typecheck, Test & Build
+    name: Lint, Typecheck, Tests, E2E & Build
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Node.js
+      - name: Setup Node.js 22 LTS
         uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -37,3 +37,9 @@ jobs:
 
       - name: Build production bundle
         run: npm run build
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Run Playwright E2E tests
+        run: npm run test:e2e

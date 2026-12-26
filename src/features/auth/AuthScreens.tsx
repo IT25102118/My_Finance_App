@@ -344,17 +344,29 @@ export function PinSetupPage() {
 export function PinUnlockScreen() {
   const { t } = useTranslation();
   const unlockWithPin = useAuthStore((s) => s.unlockWithPin);
+  const pinLockedUntil = useAuthStore((s) => s.pinLockedUntil);
+  const pinFailedAttempts = useAuthStore((s) => s.pinFailedAttempts);
   const [pin, setPin] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
+  const remainingSec = Math.max(0, Math.ceil((pinLockedUntil - Date.now()) / 1000));
+  const isCooldown = remainingSec > 0;
+
   const tryUnlock = async (value: string) => {
+    if (isCooldown) return;
     setBusy(true);
     setError('');
     const ok = await unlockWithPin(value);
     setBusy(false);
     if (!ok) {
-      setError(t('auth.pinIncorrect'));
+      const updatedLock = useAuthStore.getState().pinLockedUntil;
+      const secs = Math.max(0, Math.ceil((updatedLock - Date.now()) / 1000));
+      setError(
+        secs > 0
+          ? `Too many failed attempts. Locked for ${secs}s.`
+          : t('auth.pinIncorrect'),
+      );
       setPin('');
     }
   };
@@ -378,6 +390,7 @@ export function PinUnlockScreen() {
           inputMode="numeric"
           maxLength={6}
           autoFocus
+          disabled={isCooldown}
           aria-label="6-digit PIN"
           placeholder="••••••"
           value={pin}
@@ -388,8 +401,13 @@ export function PinUnlockScreen() {
           }}
           className="text-center text-2xl tracking-[0.55em]"
         />
-        {error && <p className="text-xs text-expense text-center">{error}</p>}
-        <Button type="submit" className="w-full" disabled={busy || pin.length !== 6}>
+        {isCooldown && (
+          <p className="text-xs text-warning text-center">
+            PIN locked after {pinFailedAttempts} failed attempts. Try again in {remainingSec}s.
+          </p>
+        )}
+        {error && !isCooldown && <p className="text-xs text-expense text-center">{error}</p>}
+        <Button type="submit" className="w-full" disabled={busy || isCooldown || pin.length !== 6}>
           {t('auth.pinUnlockTitle')}
         </Button>
       </form>

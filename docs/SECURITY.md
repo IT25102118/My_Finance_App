@@ -33,7 +33,10 @@
 | Edge Function (`send-reminders`) | Hardened | Now requires constant-time verified `Authorization: Bearer <CRON_SECRET>` header; rejects unauthenticated callers with `401`. |
 | Logout Memory Cleanup | Fixed | `authStore.signOut()` now calls `useFinanceStore.getState().resetState()`. |
 | PK Collision Risk | Fixed | `createDefaultWallets` / `createDefaultCategories` now use full random UUIDs (`createId()`) instead of `userId.slice(0,8)` prefixes. |
-| Dependency Audit (`npm audit --omit=dev`) | Partially Mitigated | Upgraded `jspdf` to `4.2.1` (resolved **critical** CVEs). Remaining transitive advisories: `exceljs` → `unzipper <= 0.12.4` (high, Zip Slip on unzip — app only **generates** `.xlsx` client-side, never unzips untrusted files), `uuid < 11.1.1` (moderate), `i18next < 26.3.4` (moderate, breaking major), `zod < 4.6.6` (high, breaking major). Plan major upgrades separately. |
+| Dependency Audit (`npm audit --omit=dev`) | Hardened (3 transitive left) | Upgraded `jspdf@4.2.1` (critical CVEs fixed), `zod@4.6.7` (high CVE fixed), `i18next@27.2.17` + `react-i18next@18.0.5` (moderate CVE fixed). Remaining: `exceljs@4.4.0` → `unzipper <= 0.12.4` (high, Zip Slip on unzip) and `uuid < 11.1.1` (moderate). App only **writes** `.xlsx` client-side (`writeBuffer()`), never unzips untrusted archives. Did NOT run `npm audit fix --force` (would downgrade `exceljs` to `1.7.0`). |
+| Sync FK Ownership & Ledger Invariants | Hardened (`000004`) | `20261226000004_ledger_invariants_and_ownership.sql` adds `assert_owned_fk()`, positive-amount & transfer balance checks inside `apply_sync_operation`, cross-user `force_overwrite` denial, and partial UNIQUE index preventing duplicate default Cash/Savings wallets. |
+| PIN Brute-Force Resistance | Hardened | Failed PIN attempts persist in Dexie `pins` table: 5 failures → 30s lockout; 10+ failures → 5m lockout (survives page reload). |
+| Web Push Click Navigation | Hardened | `public/sw-push.js` enforces same-origin relative paths (`startsWith('/') && !startsWith('//')`) preventing open-redirect phishing. |
 | Secret Leakage | Verified Clean | Zero hardcoded secrets, tokens, or `.env` files in repository. |
 | Live Supabase & Multi-Device Sync | **NOT YET VERIFIED** | Requires user-configured free-tier Supabase project. |
 

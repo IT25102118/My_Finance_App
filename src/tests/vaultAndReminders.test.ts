@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { db, enqueueSyncOperation, getSyncQueue, loadEncryptedDataset, saveEncryptedDataset } from '@/services/vaultDb';
+import { deduplicateDefaultWallets } from '@/services/syncService';
 import { buildNewNotifications, evaluateAlerts } from '@/services/reminderService';
 import { computeFinancialSummary } from '@/lib/financeEngine';
-import { createEmptyDataset, newEntityMeta } from '@/lib/defaults';
+import { createDefaultWallets, createEmptyDataset, newEntityMeta } from '@/lib/defaults';
 import { createId } from '@/utils/id';
 
 describe('Encrypted Vault, Sync Queue & Reminder Deduplication', () => {
@@ -78,5 +79,18 @@ describe('Encrypted Vault, Sync Queue & Reminder Deduplication', () => {
     expect(firstBatch).toHaveLength(1);
     const secondBatch = buildNewNotifications(userId, firstBatch, alerts);
     expect(secondBatch).toHaveLength(0);
+  });
+
+  it('deduplicates default Cash and Savings wallets when initialized on multiple devices', () => {
+    const userId = '00000000-0000-0000-0000-000000000010';
+    const deviceAWallets = createDefaultWallets(userId);
+    const deviceBWallets = createDefaultWallets(userId).map((w) => ({
+      ...w,
+      version: 2,
+      updatedAt: '2026-12-26T12:00:00Z',
+    }));
+    const merged = deduplicateDefaultWallets([...deviceAWallets, ...deviceBWallets]);
+    expect(merged).toHaveLength(2);
+    expect(merged.every((w) => w.version === 2)).toBe(true);
   });
 });

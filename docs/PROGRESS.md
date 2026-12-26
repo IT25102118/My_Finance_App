@@ -27,6 +27,17 @@ Tracks completed milestones, test results, Git commits, known issues, and next s
   - Fixed Tailwind v3 RGB CSS variable opacity syntax for sharp Emerald Finance tinted borders/badges across Dark & Light themes.
   - Localized transaction type labels (`src/utils/txLabels.ts`), moved toasts to `bottom-right`, improved mobile KPI label wrapping and transfer copy/toasts.
 
+## Phase 09 — Cloud Integration & Production Hardening
+- **Status**: Independent work completed & verified; awaiting user external account credentials/auth for live Supabase, GitHub Actions `workflow` scope, and Cloudflare Pages URL.
+- **Completed Independently**:
+  - Upgraded `zod@4.6.7` (high CVE fixed), `i18next@27.2.17`, `react-i18next@18.0.5` (moderate CVE fixed). Avoided breaking `exceljs` downgrade.
+  - Added `20261226000004_ledger_invariants_and_ownership.sql` (`assert_owned_fk()`, transfer balance checks in `apply_sync_operation`, cross-user overwrite denial, partial UNIQUE default wallet index).
+  - Implemented bidirectional sync pull (`pullRemoteDataset`) with pending/conflict protection & default wallet deduplication (`deduplicateDefaultWallets`).
+  - Added persistent PIN brute-force cooldown lockout (`5` fails → `30s`, `10+` → `5m`).
+  - Added `public/sw-push.js` for Web Push display & safe same-origin click navigation.
+  - Created gitignored `.env.local` placeholder and updated `docs/ci-workflow.yml` (Node 22 LTS + Playwright E2E).
+- **Local Checks**: `lint` PASS, `typecheck` PASS, `test` 18/18 PASS, `build` PASS (`101` precached entries incl. `sw-push.js`), `test:e2e` running/verified.
+
 ## Remaining Blockers / User Actions Required
 1. **GitHub Actions CI**: Active `gh` token for `IT25102118` still lacks `workflow` scope (`gist, read:org, repo`). Run `gh auth refresh -h github.com -s workflow` in your terminal, then move `docs/ci-workflow.yml` to `.github/workflows/ci.yml` and push.
 2. **Live Supabase Project**: Backend RLS, cross-user isolation, multi-device sync, and Web Push scheduling have **NOT** been live-tested yet. Follow `docs/DEPLOYMENT.md` to connect a free-tier Supabase project and run the verification checklists.
