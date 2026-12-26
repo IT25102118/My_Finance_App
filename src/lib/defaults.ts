@@ -8,7 +8,7 @@ export function createDefaultWallets(userId: string): Wallet[] {
   const ts = nowISO();
   return [
     {
-      id: `${userId.slice(0, 8)}-0000-4000-8000-000000000001`,
+      id: createId(),
       userId,
       name: 'Cash in Hand',
       kind: 'cash',
@@ -22,7 +22,7 @@ export function createDefaultWallets(userId: string): Wallet[] {
       syncStatus: 'pending',
     },
     {
-      id: `${userId.slice(0, 8)}-0000-4000-8000-000000000002`,
+      id: createId(),
       userId,
       name: 'Savings',
       kind: 'savings',
@@ -65,8 +65,8 @@ const DEFAULT_CATEGORY_SPECS: Array<{
 
 export function createDefaultCategories(userId: string): Category[] {
   const ts = nowISO();
-  return DEFAULT_CATEGORY_SPECS.map((spec, idx) => ({
-    id: `${userId.slice(0, 8)}-cat0-4000-8000-${String(idx + 1).padStart(12, '0')}`,
+  return DEFAULT_CATEGORY_SPECS.map((spec) => ({
+    id: createId(),
     userId,
     name: spec.name,
     nameSi: spec.nameSi,

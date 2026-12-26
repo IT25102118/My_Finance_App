@@ -63,7 +63,7 @@ export function WalletsPage() {
         date,
         note,
       });
-      toast.success(t('wallets.transferNow'));
+      toast.success(language === 'si' ? 'මුදල් මාරුව සම්පූර්ණයි.' : 'Transfer completed.');
       setAmount('');
       setNote('');
     } catch (err) {
@@ -180,7 +180,7 @@ export function WalletsPage() {
             <Input id="tr-date" type="date" required value={date} onChange={(e) => setDate(e.target.value)} />
           </div>
           <div className="sm:col-span-2 lg:col-span-3">
-            <Input value={note} onChange={(e) => setNote(e.target.value)} placeholder={t('transactions.descriptionPlaceholder')} />
+            <Input value={note} onChange={(e) => setNote(e.target.value)} placeholder={language === 'si' ? 'විකල්ප සටහන, උදා: මාසික ඉතිරි කිරීම' : 'Optional note, e.g., Monthly savings deposit'} />
           </div>
           <Button type="submit">{t('wallets.transferNow')}</Button>
         </form>

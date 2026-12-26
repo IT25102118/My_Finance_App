@@ -11,6 +11,7 @@ import { addDays, formatDisplayDate, monthKeyOf, todayColombo } from '@/utils/da
 import type { Transaction } from '@/types/finance';
 import { Badge, Button, Card, ConfirmDialog, EmptyState, Input, Modal, Select } from '@/components/ui/primitives';
 import { CategoryIcon } from '@/components/shared/CategoryIcon';
+import { txTypeLabel } from '@/utils/txLabels';
 
 type PeriodFilter = 'all' | 'daily' | 'weekly' | 'monthly' | 'yearly';
 
@@ -204,7 +205,7 @@ export function TransactionsPage() {
                     <CategoryIcon name={cat?.icon} color={cat?.color} />
                     <div className="min-w-0">
                       <p className="text-sm font-medium truncate">
-                        {tx.description || (language === 'si' && cat?.nameSi ? cat.nameSi : cat?.name) || tx.type}
+                        {tx.description || (language === 'si' && cat?.nameSi ? cat.nameSi : cat?.name) || txTypeLabel(tx.type, t)}
                       </p>
                       <p className="text-xs text-muted-foreground truncate">
                         {formatDisplayDate(tx.transactionDate, language)} • {sourceLabel}
@@ -237,7 +238,7 @@ export function TransactionsPage() {
           <div className="space-y-3 text-sm">
             <div className="flex justify-between">
               <span className="text-muted-foreground">{t('transactions.type')}</span>
-              <span className="font-medium">{selectedTx.type}</span>
+              <span className="font-medium">{txTypeLabel(selectedTx.type, t)}</span>
             </div>
             <div className="flex justify-between">
               <span className="text-muted-foreground">{t('transactions.amount')}</span>

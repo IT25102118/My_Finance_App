@@ -51,7 +51,7 @@ export function CreditCardsPage() {
         minimumPaymentMinor: toMinorUnits(minPay || '0'),
         color: '#247F66',
       });
-      toast.success(t('common.save'));
+      toast.success(language === 'si' ? 'කාඩ්පත සුරකින ලදී.' : 'Credit card saved.');
       setAddOpen(false);
       setNickname('');
       setLastFour('');
@@ -74,7 +74,7 @@ export function CreditCardsPage() {
         date: payDate,
         note: payNote,
       });
-      toast.success(t('cards.recordPayment'));
+      toast.success(language === 'si' ? 'කාඩ් ගෙවීම සටහන් කෙරිණි.' : 'Card payment recorded.');
       setPayCardId(null);
       setPayAmount('');
       setFeeAmount('0');

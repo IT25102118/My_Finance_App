@@ -88,6 +88,7 @@ export async function runSyncQueue(userId: string): Promise<SyncRunResult> {
         p_action: op.action,
         p_base_version: op.baseVersion,
         p_payload: op.payload,
+        p_force_overwrite: Boolean(op.forceOverwrite),
       });
 
       if (error) {

@@ -133,33 +133,39 @@ export function TransactionFormPage() {
 
       <Card className="p-5 sm:p-6">
         <form onSubmit={handleSave} className="space-y-5">
-          {/* Fast Expense / Income segmented toggle */}
-          <div className="grid grid-cols-2 gap-2 p-1 rounded-xl bg-surface border border-border">
-            <button
-              type="button"
-              onClick={() => {
-                setType('expense');
-                setCategoryId('');
-              }}
-              className={`min-h-[44px] rounded-lg text-sm font-semibold transition-colors ${
-                type === 'expense' ? 'bg-expense text-white shadow-sm' : 'text-muted-foreground hover:text-foreground'
-              }`}
-            >
-              {t('transactions.expense')}
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setType('income');
-                setCategoryId('');
-              }}
-              className={`min-h-[44px] rounded-lg text-sm font-semibold transition-colors ${
-                type === 'income' ? 'bg-income text-white shadow-sm' : 'text-muted-foreground hover:text-foreground'
-              }`}
-            >
-              {t('transactions.income')}
-            </button>
-          </div>
+          {/* Fast Expense / Income segmented toggle (read-only badge for linked ledger entries) */}
+          {existing && existing.type !== 'income' && existing.type !== 'expense' ? (
+            <div className="rounded-xl border border-primary/30 bg-primary/10 px-4 py-2.5 text-xs font-medium text-foreground">
+              {t('transactions.type')}: <strong className="text-primary">{existing.type.replace(/_/g, ' ')}</strong>
+            </div>
+          ) : (
+            <div className="grid grid-cols-2 gap-2 p-1 rounded-xl bg-surface border border-border">
+              <button
+                type="button"
+                onClick={() => {
+                  setType('expense');
+                  setCategoryId('');
+                }}
+                className={`min-h-[44px] rounded-lg text-sm font-semibold transition-colors ${
+                  type === 'expense' ? 'bg-expense text-white shadow-sm' : 'text-muted-foreground hover:text-foreground'
+                }`}
+              >
+                {t('transactions.expense')}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setType('income');
+                  setCategoryId('');
+                }}
+                className={`min-h-[44px] rounded-lg text-sm font-semibold transition-colors ${
+                  type === 'income' ? 'bg-income text-white shadow-sm' : 'text-muted-foreground hover:text-foreground'
+                }`}
+              >
+                {t('transactions.income')}
+              </button>
+            </div>
+          )}
 
           {/* Large Amount Input (auto-focused for 5–10s entry) */}
           <div>

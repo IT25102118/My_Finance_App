@@ -56,7 +56,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const activeNav = SIDEBAR_ITEMS.find((i) =>
     i.end ? location.pathname === i.to : location.pathname.startsWith(i.to),
   );
-  const headerTitle = activeNav ? t(activeNav.labelKey) : t('app.name');
+  const headerTitle = location.pathname === '/transactions/new'
+    ? t('transactions.addTitle')
+    : activeNav
+      ? t(activeNav.labelKey)
+      : t('app.name');
 
   return (
     <div className="min-h-dvh flex bg-background text-foreground">

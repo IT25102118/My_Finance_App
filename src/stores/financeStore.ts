@@ -44,6 +44,7 @@ interface FinanceState {
   syncStatus: SyncStatus;
   lastSyncMessage: string;
   hydrate: (userId: string) => Promise<void>;
+  resetState: () => void;
   refreshAlerts: () => Promise<void>;
   syncNow: () => Promise<void>;
   resolveConflict: (operationId: string, choice: 'local' | 'remote') => Promise<void>;
@@ -162,6 +163,17 @@ export const useFinanceStore = create<FinanceState>((set, get) => ({
     await get().refreshAlerts();
   },
 
+  resetState: () => {
+    set({
+      hydrated: false,
+      userId: LOCAL_USER_ID,
+      dataset: createEmptyDataset(LOCAL_USER_ID),
+      syncQueue: [],
+      syncStatus: isSupabaseConfigured ? 'synced' : 'offline',
+      lastSyncMessage: isSupabaseConfigured ? 'Ready' : 'Local Encrypted Mode',
+    });
+  },
+
   refreshAlerts: async () => {
     const { userId, dataset } = get();
     const summary = computeFinancialSummary(dataset);
@@ -191,9 +203,9 @@ export const useFinanceStore = create<FinanceState>((set, get) => ({
   resolveConflict: async (operationId, choice) => {
     const { userId } = get();
     if (choice === 'local') {
-      await updateSyncOperation(operationId, { status: 'pending', baseVersion: 999999, lastError: null });
+      await updateSyncOperation(operationId, { status: 'pending', forceOverwrite: true, lastError: null });
     } else {
-      await updateSyncOperation(operationId, { status: 'synced', lastError: 'Accepted remote version.' });
+      await updateSyncOperation(operationId, { status: 'synced', forceOverwrite: false, lastError: 'Accepted remote version.' });
     }
     const syncQueue = await getSyncQueue(userId);
     const online = typeof navigator === 'undefined' ? true : navigator.onLine;
@@ -539,14 +551,29 @@ export const useFinanceStore = create<FinanceState>((set, get) => ({
     const existing = dataset.loans.find((l) => l.id === id);
     if (!existing) return;
     const ts = nowISO();
+    const linkedTxs = dataset.transactions.filter((t) => t.loanId === id && !t.deletedAt);
     const nextDataset: FinanceDataset = {
       ...dataset,
       loans: dataset.loans.map((l) => (l.id === id ? { ...l, deletedAt: ts, updatedAt: ts, version: l.version + 1 } : l)),
+      transactions: dataset.transactions.map((t) =>
+        t.loanId === id && !t.deletedAt
+          ? { ...t, deletedAt: ts, updatedAt: ts, version: t.version + 1, syncStatus: 'pending' as const }
+          : t,
+      ),
     };
     await persistAndQueue(
       userId,
       nextDataset,
-      [{ entityType: 'loans', entityId: id, action: 'delete', baseVersion: existing.version, payload: { id, deletedAt: ts } }],
+      [
+        { entityType: 'loans', entityId: id, action: 'delete', baseVersion: existing.version, payload: { id, deletedAt: ts } },
+        ...linkedTxs.map((t) => ({
+          entityType: 'transactions' as const,
+          entityId: t.id,
+          action: 'delete' as const,
+          baseVersion: t.version,
+          payload: { id: t.id, deletedAt: ts },
+        })),
+      ],
       set,
     );
   },

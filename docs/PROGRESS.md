@@ -6,25 +6,29 @@ Tracks completed milestones, test results, Git commits, known issues, and next s
 - **Status**: Completed
 - **Summary**: Verified Git (`2.56.1`), Node (`v26.13.1`), npm (`11.20.0`), GitHub CLI auth (`IT25102118`), cloned `https://github.com/IT25102118/My_Finance_App.git` into `C:\Finance App`. Confirmed `main` branch is unprotected.
 
-## Phases 01–07 — Full Application Implementation & Verification
-- **Status**: Completed & Verified Locally
-- **Summary**:
-  - **Phase 01 (Foundation)**: React 19, TypeScript strict, Vite 6, Tailwind CSS 3.4, Emerald Finance Dark & Light palettes, bundled Inter & Noto Sans Sinhala fonts, full English & Sinhala i18next localization, responsive desktop sidebar & mobile bottom nav with prominent emerald `+` button, `AGENTS.md`, `.agents/rules/git-workflow.md`, `.github/workflows/ci.yml`, and full `docs/` suite.
-  - **Phase 02 (Core Finance)**: Integer minor-unit (`amount_minor`) finance engine (`src/lib/financeEngine.ts`) implementing all 15 mandatory rules, Cash in Hand & Savings wallets (no bank accounts), atomic transfers, custom categories, fast expense/income entry, edit/delete, search/filter, and period views.
-  - **Phase 03 (Backend & Security)**: Version-controlled PostgreSQL migrations (`supabase/migrations/20261226000001_initial_schema.sql` & `20261226000002_rls_and_rpcs.sql`) covering all 16 tables with `auth.uid()` RLS policies and atomic RPCs (`create_atomic_transfer`, `apply_sync_operation`). Auth screens (Splash, Login, Register, Forgot/Reset Password, PIN Setup/Unlock) with Web Crypto PBKDF2-SHA256 PIN hashing and configurable auto-lock.
-  - **Phase 04 (Advanced Modules)**: Credit cards (no full card numbers, CVVs, or PINs; purchases vs principal repayment vs interest/fees separated), loans & debts (borrowed/lent/personal, partial/full repayments, interest separation, Active/Partially Paid/Completed/Overdue statuses), monthly budgets (overall + category with 80%/100% alerts and month history), savings goals (allocated inside Savings wallet without double counting).
-  - **Phase 05 (Offline, Sync, Backup & PWA)**: AES-GCM 256-bit encrypted IndexedDB vault via Dexie.js, persistent idempotent `sync_operations` queue with version conflict UI, PBKDF2+AES-GCM encrypted manual JSON backup/restore with checksum verification and rollback, PWA manifest, generated PNG/SVG icons, service worker precaching fonts/app shell, and update notification banner.
-  - **Phase 06 (Reminders & Reports)**: In-app reminders (`0/1/3/7` day offsets), deduplicated notification inbox, Web Push opt-in & `supabase/functions/send-reminders` Edge Function template, Recharts visualizations, ExcelJS `.xlsx` export with formula-injection protection, and browser-shaped Sinhala-safe PDF export + print view.
-  - **Phase 07 (QA & Deployment)**: Cloudflare Pages `_redirects` and `_headers`, Playwright E2E spec (`e2e/my-finance.spec.ts`), and 17 passing Vitest tests.
+## Phases 01–07 — Initial Full Implementation
+- **Status**: Completed & Pushed (`922052ea8871f0aa28a4877d08a3f8caa3738f15`)
+- **Summary**: All 7 milestone commits delivered foundation, Emerald Finance Dark/Light themes, Inter & Noto Sans Sinhala fonts, EN/SI localization, minor-unit ledger engine, 16-table Supabase schema + RLS, credit cards, loans, budgets, savings goals, encrypted Dexie vault, sync queue, backup/restore, PWA, reminders, reports, Excel/PDF exports, and initial automated tests.
 
-## Verification Results
-- `npm run lint`: PASS (0 errors, 0 warnings)
-- `npm run typecheck`: PASS (0 errors)
-- `npm run test`: PASS (4/4 test files, 17/17 tests)
-- `npm run build`: PASS (`dist/sw.js`, `dist/manifest.webmanifest`, 100 precached assets including Inter & Noto Sans Sinhala)
+## Phase 08 — Verification, Security Audit & Stabilization
+- **Status**: Completed & Verified Locally (live Supabase & GitHub Actions `workflow` scope still pending user action)
+- **Local Verification Results**:
+  - `npm.cmd run lint`: **PASS** (0 errors, 0 warnings)
+  - `npm.cmd run typecheck`: **PASS** (0 errors)
+  - `npm.cmd run test`: **PASS** (4/4 files, 17/17 tests)
+  - `npm.cmd run build`: **PASS** (`dist/sw.js`, `dist/manifest.webmanifest`, 100 precached assets, `jspdf@4.2.1`)
+  - `npm.cmd run test:e2e`: **PASS** (6/6 Playwright tests in real Google Chrome across `1440×900`, `768×1024`, and `390×844` — full ledger scenario, edit/delete recalculation, credit cards, loans, budgets, savings goals, reminders, EN/SI, Dark/Light, offline navigation, PIN setup & reload unlock)
+  - Visual screenshot audit: **20 screenshots**, **0 horizontal overflows**, **0 console errors**, **0 page errors**
+- **Key Fixes**:
+  - Upgraded `jspdf` to `4.2.1` (eliminated critical CVEs).
+  - Hardened SQL migration `20261226000003_security_and_sync_hardening.sql` (real allowlisted upsert in `apply_sync_operation`, `FOR UPDATE` balance check in `create_atomic_transfer`, atomic `record_credit_card_payment`).
+  - Added `CRON_SECRET` bearer authorization to `supabase/functions/send-reminders`.
+  - Fixed memory cleanup on `signOut()`, UUID collision risk in default wallets/categories, loan delete cascade, and `forceOverwrite` conflict resolution.
+  - Fixed Tailwind v3 RGB CSS variable opacity syntax for sharp Emerald Finance tinted borders/badges across Dark & Light themes.
+  - Localized transaction type labels (`src/utils/txLabels.ts`), moved toasts to `bottom-right`, improved mobile KPI label wrapping and transfer copy/toasts.
 
-## Known Notes / User Action Needed
-- **GitHub Actions workflow scope**: The active `gh` token for `IT25102118` has scopes `gist, read:org, repo` (without `workflow`). If GitHub rejects pushing `.github/workflows/ci.yml`, run `gh auth refresh -s workflow` and re-push.
-- **Live Supabase project**: App runs honestly in Local Encrypted Mode until `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` are added to `.env.local` (and Cloudflare Pages env vars) and the SQL migrations in `supabase/migrations/` are applied.
-- **Web Push background delivery**: Optional; requires VAPID keys and deploying `supabase/functions/send-reminders`.
-- **Playwright E2E execution**: `e2e/my-finance.spec.ts` is ready; run `npx playwright install chromium` and `npm run test:e2e` to execute live browser E2E checks locally.
+## Remaining Blockers / User Actions Required
+1. **GitHub Actions CI**: Active `gh` token for `IT25102118` still lacks `workflow` scope (`gist, read:org, repo`). Run `gh auth refresh -h github.com -s workflow` in your terminal, then move `docs/ci-workflow.yml` to `.github/workflows/ci.yml` and push.
+2. **Live Supabase Project**: Backend RLS, cross-user isolation, multi-device sync, and Web Push scheduling have **NOT** been live-tested yet. Follow `docs/DEPLOYMENT.md` to connect a free-tier Supabase project and run the verification checklists.
+3. **Node.js LTS**: Local machine runs Node `v26.13.1` (non-LTS). Recommended for production/CI: **Node 22 LTS** or **24 LTS**.
+4. **Remaining Major Dependency Audits**: `zod` (v4), `i18next` (v27), and `exceljs` transitive `unzipper`/`uuid` remain flagged (no non-breaking patch yet; `exceljs` only generates `.xlsx` in browser and never unzips untrusted files).

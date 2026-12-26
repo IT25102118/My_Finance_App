@@ -40,6 +40,7 @@ import { formatLKR, fromMinorUnits } from '@/utils/money';
 import { formatDisplayDate, formatMonthLabel, monthKeyOf, shiftMonthKey, todayColombo } from '@/utils/date';
 import { Badge, Button, Card, EmptyState } from '@/components/ui/primitives';
 import { CategoryIcon } from '@/components/shared/CategoryIcon';
+import { txTypeLabel } from '@/utils/txLabels';
 
 export function DashboardPage() {
   const { t } = useTranslation();
@@ -441,10 +442,10 @@ export function DashboardPage() {
                     <CategoryIcon name={cat?.icon} color={cat?.color} />
                     <div className="min-w-0">
                       <p className="text-sm font-medium truncate">
-                        {tx.description || (language === 'si' && cat?.nameSi ? cat.nameSi : cat?.name) || t(`transactions.${tx.type}` as never)}
+                        {tx.description || (language === 'si' && cat?.nameSi ? cat.nameSi : cat?.name) || txTypeLabel(tx.type, t)}
                       </p>
                       <p className="text-xs text-muted-foreground truncate">
-                        {formatDisplayDate(tx.transactionDate, language)} • {(language === 'si' && cat?.nameSi ? cat.nameSi : cat?.name) ?? tx.type}
+                        {formatDisplayDate(tx.transactionDate, language)} • {(language === 'si' && cat?.nameSi ? cat.nameSi : cat?.name) ?? txTypeLabel(tx.type, t)}
                       </p>
                     </div>
                   </div>
@@ -482,8 +483,8 @@ function MetricCard({
   return (
     <Link to={to} className="block group">
       <Card className="p-4 h-full transition-colors group-hover:border-primary/40">
-        <div className="flex items-center justify-between mb-2">
-          <span className="text-xs text-muted-foreground truncate">{label}</span>
+        <div className="flex items-center justify-between gap-1 mb-2">
+          <span className="text-[11px] sm:text-xs text-muted-foreground leading-tight">{label}</span>
           <span className="shrink-0">{icon}</span>
         </div>
         <p className={`text-base sm:text-xl font-bold tabular-nums truncate ${valueClass}`}>{value}</p>

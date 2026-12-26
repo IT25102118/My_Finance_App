@@ -20,6 +20,7 @@ import {
 import { formatLKR, fromMinorUnits } from '@/utils/money';
 import { addDays, formatDisplayDate, monthKeyOf, todayColombo } from '@/utils/date';
 import { Button, Card, Input, Label } from '@/components/ui/primitives';
+import { txTypeLabel } from '@/utils/txLabels';
 
 type Preset = 'daily' | 'weekly' | 'monthly' | 'annual';
 
@@ -256,7 +257,7 @@ export function ReportsPage() {
                     return (
                       <tr key={tx.id}>
                         <td className="py-2 pr-3 whitespace-nowrap">{tx.transactionDate}</td>
-                        <td className="py-2 pr-3">{(language === 'si' && cat?.nameSi ? cat.nameSi : cat?.name) ?? tx.type}</td>
+                        <td className="py-2 pr-3">{(language === 'si' && cat?.nameSi ? cat.nameSi : cat?.name) ?? txTypeLabel(tx.type, t)}</td>
                         <td className="py-2 pr-3">{tx.description || '—'}</td>
                         <td className="py-2 text-right tabular-nums whitespace-nowrap font-medium">
                           {formatReportLineAmount(tx, language)}

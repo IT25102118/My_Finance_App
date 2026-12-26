@@ -90,7 +90,7 @@ function AppContent() {
   return (
     <BrowserRouter>
       <Toaster
-        position="top-right"
+        position="bottom-right"
         theme={theme}
         toastOptions={{
           style: {

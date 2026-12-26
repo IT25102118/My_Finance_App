@@ -178,6 +178,7 @@ export interface SyncOperation {
   entityId: UUID;
   action: 'upsert' | 'delete';
   baseVersion: number;
+  forceOverwrite?: boolean;
   payload: Record<string, unknown> | null;
   status: 'pending' | 'syncing' | 'synced' | 'failed' | 'conflict';
   retryCount: number;

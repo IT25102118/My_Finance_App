@@ -3,6 +3,7 @@ import { isSupabaseConfigured, supabase } from '@/lib/supabase';
 import { hashPin, verifyPin } from '@/lib/crypto';
 import { deletePinRecord, loadPinRecord, savePinRecord } from '@/services/vaultDb';
 import { LOCAL_USER_ID } from '@/lib/defaults';
+import { useFinanceStore } from '@/stores/financeStore';
 import { nowISO } from '@/utils/date';
 
 export type AuthMode = 'local' | 'authenticated' | 'unauthenticated';
@@ -160,10 +161,12 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   signOut: async () => {
     if (supabase) await supabase.auth.signOut();
     localStorage.removeItem('mf_local_mode');
+    useFinanceStore.getState().resetState();
     set({
       mode: isSupabaseConfigured ? 'unauthenticated' : 'local',
       userId: LOCAL_USER_ID,
       email: null,
+      displayName: 'Personal User',
       isLocked: false,
     });
   },
