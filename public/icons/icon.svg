@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="My Finance logo">
+  <rect width="512" height="512" rx="112" fill="#101C19"/>
+  <rect x="28" y="28" width="456" height="456" rx="92" fill="#182822" stroke="#30483D" stroke-width="6"/>
+  <path d="M128 336V192a24 24 0 0 1 24-24h208a24 24 0 0 1 24 24v144a24 24 0 0 1-24 24H152a24 24 0 0 1-24-24Z" fill="#20352D" stroke="#45B88C" stroke-width="14"/>
+  <path d="M128 228h256" stroke="#30483D" stroke-width="10"/>
+  <path d="M296 276h88v56h-88a28 28 0 0 1 0-56Z" fill="#247F66" stroke="#45B88C" stroke-width="10"/>
+  <circle cx="326" cy="304" r="10" fill="#F1F5F3"/>
+  <path d="M168 304l42-42 36 30 56-56" fill="none" stroke="#36B37E" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="168" cy="304" r="8" fill="#45B88C"/>
+  <circle cx="210" cy="262" r="8" fill="#45B88C"/>
+  <circle cx="246" cy="292" r="8" fill="#45B88C"/>
+  <circle cx="302" cy="236" r="8" fill="#36B37E"/>
+</svg>

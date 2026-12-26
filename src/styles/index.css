@@ -1,0 +1,140 @@
+@import "@fontsource/inter/400.css";
+@import "@fontsource/inter/500.css";
+@import "@fontsource/inter/600.css";
+@import "@fontsource/inter/700.css";
+@import "@fontsource/noto-sans-sinhala/400.css";
+@import "@fontsource/noto-sans-sinhala/500.css";
+@import "@fontsource/noto-sans-sinhala/600.css";
+@import "@fontsource/noto-sans-sinhala/700.css";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg-main: #F4F8F6;
+  --bg-surface: #FFFFFF;
+  --bg-card: #FFFFFF;
+  --emerald-primary: #247F66;
+  --emerald-button: #247F66;
+  --text-primary: #142820;
+  --text-secondary: #64786D;
+  --border-color: #DCE8E1;
+  --color-income: #16875A;
+  --color-expense: #D64545;
+  --color-warning: #B7791F;
+  --color-info: #2B6CB0;
+  --shadow-card: 0 2px 10px rgba(20, 40, 32, 0.05);
+  --shadow-nav: 0 -4px 16px rgba(20, 40, 32, 0.06);
+  color-scheme: light;
+}
+
+.dark {
+  --bg-main: #101C19;
+  --bg-surface: #182822;
+  --bg-card: #20352D;
+  --emerald-primary: #45B88C;
+  --emerald-button: #247F66;
+  --text-primary: #F1F5F3;
+  --text-secondary: #A3B8AE;
+  --border-color: #30483D;
+  --color-income: #36B37E;
+  --color-expense: #EF7373;
+  --color-warning: #E5AE55;
+  --color-info: #6398E8;
+  --shadow-card: 0 4px 14px rgba(0, 0, 0, 0.22);
+  --shadow-nav: 0 -6px 20px rgba(0, 0, 0, 0.35);
+  color-scheme: dark;
+}
+
+@layer base {
+  html {
+    font-family: "Inter", "Noto Sans Sinhala", system-ui, -apple-system, sans-serif;
+    overflow-x: hidden;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    background-color: var(--bg-main);
+    color: var(--text-primary);
+    overflow-x: hidden;
+    min-height: 100dvh;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+
+  button,
+  a,
+  input,
+  select,
+  textarea {
+    touch-action: manipulation;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--emerald-primary);
+    outline-offset: 2px;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Safe area padding for Android/iOS bottom nav */
+.pb-safe {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}
+
+.mb-nav-safe {
+  margin-bottom: calc(4.75rem + env(safe-area-inset-bottom));
+}
+
+/* Accessible scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-color);
+  border-radius: 9999px;
+}
+
+/* Respect reduced motion preference */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Print / vector PDF styles preserving Sinhala Unicode shaping */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 14mm;
+  }
+
+  html,
+  body {
+    background: #FFFFFF !important;
+    color: #142820 !important;
+    font-family: "Inter", "Noto Sans Sinhala", sans-serif !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only {
+    display: block !important;
+  }
+}
