@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { useAuthStore } from '@/stores/authStore';
 import { isSupabaseConfigured } from '@/lib/supabase';
+import { isEmailNotConfirmedError, localizeAuthError } from '@/features/auth/authErrors';
 import { Button, Card, Input, Label } from '@/components/ui/primitives';
 
 export function SplashScreen() {
@@ -41,20 +42,48 @@ export function LoginPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const signIn = useAuthStore((s) => s.signIn);
+  const resendConfirmationEmail = useAuthStore((s) => s.resendConfirmationEmail);
   const continueLocalMode = useAuthStore((s) => s.continueLocalMode);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
+  const [needsConfirm, setNeedsConfirm] = useState(false);
+  const [resendInfo, setResendInfo] = useState('');
+  const [resending, setResending] = useState(false);
   const [loading, setLoading] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
+    setResendInfo('');
+    setNeedsConfirm(false);
     setLoading(true);
     const res = await signIn(email, password);
     setLoading(false);
-    if (res.error) setError(res.error);
-    else navigate('/');
+    if (res.error) {
+      setNeedsConfirm(isEmailNotConfirmedError(res.error));
+      setError(localizeAuthError(res.error, t));
+    } else {
+      navigate('/');
+    }
+  };
+
+  const handleResend = async () => {
+    setError('');
+    setResendInfo('');
+    if (!email.trim()) {
+      setError(t('auth.resendEnterEmail'));
+      return;
+    }
+    setResending(true);
+    const res = await resendConfirmationEmail(email);
+    setResending(false);
+    if (res.error) {
+      setError(localizeAuthError(res.error, t));
+    } else {
+      setResendInfo(t('auth.resendSuccess'));
+      toast.success(t('auth.resendSuccess'));
+    }
   };
 
   return (
@@ -74,9 +103,22 @@ export function LoginPage() {
           <Input id="login-password" type="password" required value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" />
         </div>
         {error && <p className="text-xs text-expense">{error}</p>}
+        {resendInfo && <p className="text-xs text-income">{resendInfo}</p>}
         <Button type="submit" className="w-full" disabled={loading || !isSupabaseConfigured}>
           {t('auth.login')}
         </Button>
+        {isSupabaseConfigured && (
+          <Button
+            type="button"
+            variant={needsConfirm ? 'secondary' : 'ghost'}
+            size="sm"
+            className="w-full"
+            disabled={resending}
+            onClick={() => void handleResend()}
+          >
+            {t('auth.resendConfirmation')}
+          </Button>
+        )}
       </form>
 
       <div className="mt-4 flex flex-col gap-2 text-center text-xs">
@@ -130,7 +172,7 @@ export function RegisterPage() {
       return;
     }
     const res = await signUp(email, password, displayName);
-    if (res.error) setError(res.error);
+    if (res.error) setError(localizeAuthError(res.error, t));
     else if (res.needsConfirmation) setDone(true);
     else navigate('/pin-setup');
   };
@@ -189,7 +231,7 @@ export function ForgotPasswordPage() {
     e.preventDefault();
     setError('');
     const res = await sendPasswordReset(email);
-    if (res.error) setError(res.error);
+    if (res.error) setError(localizeAuthError(res.error, t));
     else setSent(true);
   };
 
@@ -232,7 +274,7 @@ export function ResetPasswordPage() {
       return;
     }
     const res = await updatePassword(password);
-    if (res.error) setError(res.error);
+    if (res.error) setError(localizeAuthError(res.error, t));
     else {
       toast.success(t('auth.updatePassword'));
       navigate('/login');

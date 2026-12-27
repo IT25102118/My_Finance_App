@@ -23,6 +23,7 @@ interface AuthState {
   init: () => Promise<void>;
   signIn: (email: string, password: string) => Promise<{ error?: string }>;
   signUp: (email: string, password: string, displayName: string) => Promise<{ error?: string; needsConfirmation?: boolean }>;
+  resendConfirmationEmail: (email: string) => Promise<{ error?: string }>;
   sendPasswordReset: (email: string) => Promise<{ error?: string }>;
   updatePassword: (newPassword: string) => Promise<{ error?: string }>;
   continueLocalMode: () => Promise<void>;
@@ -134,6 +135,16 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       return {};
     }
     return { needsConfirmation: true };
+  },
+
+  resendConfirmationEmail: async (email) => {
+    if (!supabase) return { error: 'Supabase is not configured.' };
+    const { error } = await supabase.auth.resend({
+      type: 'signup',
+      email: email.trim(),
+      options: { emailRedirectTo: `${window.location.origin}/login` },
+    });
+    return error ? { error: error.message } : {};
   },
 
   sendPasswordReset: async (email) => {
