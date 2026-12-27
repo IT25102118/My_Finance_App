@@ -25,7 +25,8 @@ After every successfully completed feature, bug fix, or development milestone:
    - `security:` security improvement
 8. Push to `main` (or a development branch + PR if `main` is protected).
 9. Verify the push succeeded (`git status`, commit hash, remote URL).
-10. Report the commit hash and GitHub commit URL.
+10. Verify GitHub Actions CI status and Cloudflare Pages deployment status when configured. Only deploy to production from `main` after required quality checks pass.
+11. Report the commit hash and GitHub commit URL.
 
 ### Prohibitions
 - Never force push, rewrite history, or bypass branch protection.
