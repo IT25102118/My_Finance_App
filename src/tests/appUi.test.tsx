@@ -8,6 +8,12 @@ describe('My Finance App UI', () => {
   it('renders empty dashboard with zero balances and supports language & theme switching', async () => {
     render(<App />);
 
+    // If Supabase is configured via .env.local, App renders LoginPage first; enter Local Encrypted Mode for UI test
+    const continueBtn = await screen.findByRole('button', { name: /continue in local encrypted mode/i }).catch(() => null);
+    if (continueBtn) {
+      await userEvent.click(continueBtn);
+    }
+
     await waitFor(
       () => {
         expect(screen.getAllByText(/Rs\. 0/i).length).toBeGreaterThan(0);

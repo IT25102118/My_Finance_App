@@ -7,6 +7,16 @@ async function saveTxAndWait(page: Page) {
   await page.waitForTimeout(150);
 }
 
+async function ensureLocalDashboard(page: Page) {
+  await page.goto('/');
+  const localBtn = page.getByRole('button', { name: /continue in local encrypted mode/i });
+  const appeared = await localBtn.waitFor({ state: 'visible', timeout: 2500 }).then(() => true).catch(() => false);
+  if (appeared) {
+    await localBtn.click();
+  }
+  await expect(page.getByText('Net Worth')).toBeVisible({ timeout: 10000 });
+}
+
 test.describe('My Finance — Phase 08 Functional Verification', () => {
   test('full ledger scenario: zero -> income 100k -> expense 5k -> transfer 20k -> verify -> edit/delete', async ({ page }) => {
     const errors: string[] = [];
@@ -15,8 +25,7 @@ test.describe('My Finance — Phase 08 Functional Verification', () => {
       if (msg.type() === 'error') errors.push(`console.error: ${msg.text()}`);
     });
 
-    await page.goto('/');
-    await expect(page.getByText('Net Worth')).toBeVisible({ timeout: 10000 });
+    await ensureLocalDashboard(page);
 
     // 1. Verify initial zero state
     await expect(page.locator('main').getByText('Rs. 0').first()).toBeVisible();
@@ -76,6 +85,7 @@ test.describe('My Finance — Phase 08 Functional Verification', () => {
     page.on('pageerror', (err) => errors.push(`pageerror: ${err.message}`));
 
     // Seed Rs. 100,000 income
+    await ensureLocalDashboard(page);
     await page.goto('/transactions/new?type=income');
     await page.locator('#tx-amount').fill('100000');
     await page.locator('#tx-desc').fill('Seed Income');
