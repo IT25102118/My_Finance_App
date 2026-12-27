@@ -1,0 +1,11 @@
+project_id = "eifljkuqkyejuipgpjcc"
+
+[auth]
+site_url = "https://my-finance-app-4yq.pages.dev"
+additional_redirect_urls = [
+  "https://my-finance-app-4yq.pages.dev/**",
+  "https://*.my-finance-app-4yq.pages.dev/**",
+  "http://localhost:5173/**",
+  "http://127.0.0.1:5173/**",
+]
+enable_signup = true

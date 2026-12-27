@@ -1,5 +1,7 @@
 # My Finance — Personal Finance Management System
 
+**Live Production App**: [https://my-finance-app-4yq.pages.dev](https://my-finance-app-4yq.pages.dev) *(Cloudflare Pages Free + Supabase Free, Mumbai `ap-south-1`)*
+
 A production-ready, zero-cost, offline-first personal finance Progressive Web App built with the **Emerald Finance** design system for **LKR** (`en-LK` / `si-LK`, `Asia/Colombo`), supporting **English** and **Sinhala** across Android, Windows, and modern web browsers.
 
 ## Highlights

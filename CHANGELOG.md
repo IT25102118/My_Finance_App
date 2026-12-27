@@ -2,6 +2,17 @@
 
 All notable changes to **My Finance** are documented in this file using [Conventional Commits](https://www.conventionalcommits.org/).
 
+## [1.0.3] - 2026-12-27 (Go-Live — Supabase Mumbai & Cloudflare Pages Free)
+
+### Deployed & Verified Live
+- Provisioned free-tier Supabase organization **`My Finance`** and project **`my-finance`** (`eifljkuqkyejuipgpjcc`) in **Mumbai (`ap-south-1`)**, Postgres `17.12`.
+- Applied all 5 SQL migrations (`20261226000001`–`20261227000005`), including dropping legacy 6-arg `apply_sync_operation` overload caught during live multi-device testing.
+- Passed **20/20** live two-user RLS isolation, FK ownership, idempotency, conflict, negative-amount, and overdraft transfer tests, plus live multi-device sync & cross-user PK hijack tests.
+- Deployed `send-reminders` Edge Function with `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, and `CRON_SECRET`; verified `401` (unauth/wrong secret), `405` (GET), and `200` (valid bearer).
+- Deployed production bundle to **Cloudflare Pages Free**: **https://my-finance-app-4yq.pages.dev**.
+- Verified HTTPS, security headers (`nosniff`, `DENY`, `strict-origin-when-cross-origin`, `Permissions-Policy`), SPA routing (`/transactions`, `/reports`, `/settings`), PWA manifest, `sw.js`, `sw-push.js`, service worker registration, and 0 console/page errors.
+- Configured Supabase production `site_url` and `additional_redirect_urls` via `supabase/config.toml`.
+
 ## [1.0.2] - 2026-12-26 (Phase 09 — Cloud Integration & Production Hardening)
 
 ### Fixed & Hardened
